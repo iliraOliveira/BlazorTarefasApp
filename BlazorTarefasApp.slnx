@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BlazorTarefas.Shared/BlazorTarefas.Shared.csproj" Id="8b17b11c-ba8a-4ae4-8dca-92f0c904dea0" />
+  <Project Path="BlazorTarefasApp/BlazorTarefasApp.Client/BlazorTarefasApp.Client.csproj" />
+  <Project Path="BlazorTarefasApp/BlazorTarefasApp/BlazorTarefasApp.csproj" />
+</Solution>

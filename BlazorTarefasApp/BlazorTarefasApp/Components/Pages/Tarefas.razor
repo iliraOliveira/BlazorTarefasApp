@@ -1,0 +1,116 @@
+﻿@page "/tarefas"
+@page "/tarefas/{status}"
+
+@rendermode InteractiveServer
+
+<button class="btn btn-primary mb-3" @onclick="IrParaResumo">
+	<i class="bi bi-bar-chart-line"></i>
+	Resumo
+</button>
+
+<div class="alert alert-primary mt-4 p-3" style="border-left: 5px solid #0d6e">
+	<h5 class="alert-heading fw-bold"> Informações de Renderização </h5>
+	<hr>
+	<dl>
+		<dt class="col-sm-4"><strong>Onde estou executando agora?</strong></dt>
+		<dd class="col-sm-8"><span>Estou rodando no <strong>@RendererInfo.Name</strong>.</span></dd>
+
+		<dt class="col-sm-4"><strong>Estou interativo neste momento?</strong></dt>
+		<dd class="col-sm-8"><span>@(RendererInfo.IsInteractive ? "Sim" : "Não, estou em pré-renderização ou sou estático")</span></dd>
+
+		<dt class="col-sm-4"><strong>Modo de renderização atribuído:</strong></dt>
+		<dd class="col-sm-8">
+			<code>@(AssignedRenderMode?.ToString() ?? "Nenhum modo interativo foi atribuído (Estático)") </code>
+		</dd>
+	</dl>
+</div>
+
+@if (RendererInfo?.Name == "Static")
+{
+	<p><strong>Atenção:</strong>Você está visualizando uma versão estática desta página. A interatividade estará disponível após a ativação do modo interativo.</p>
+}
+else if (RendererInfo?.IsInteractive == true)
+{
+	<p><strong>Atenção:</strong> Este componente foi renderizado no @RendererInfo.Name, agora é interativo.</p>
+}
+
+
+<h1>Lista de Tarefas</h1>
+<h5>Gerencie suas tarefas diárias | Usando <b>rendermode InteractveServer</b> </h5>	
+
+<br/>
+
+@if (tarefas == null)
+{
+	<img src="https://media.giphy.com/media/qH0f8vC1ppFQs/giphy.gif" class="icone-carregando" />
+	<p>Carregando tarefas...</p>
+}
+else if (!tarefas.Any())
+{
+	<img src="icons/404.png" class="icone-carregando" />
+	<p>Nenhuma tarefa encontrada.</p>
+}
+else
+{
+	<table class="table">
+		<thead>
+			<tr>
+				<th>Ação</th>
+				<th>Data</th>
+				<th>Descrição</th>
+				<th>Concluída</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var item in tarefas)
+			{
+				<tr>
+					<td><button class="btn btn-danger btn-sm" @onclick="() => RemoverTarefa(item.Id)"><i class="bi bi-trash"></i>Remover</button></td>
+					<td>@item.DataCriacao.ToShortDateString()</td>
+					<td>@item.Descricao</td>
+					<td><input type="checkbox" checked="@item.Concluida" @onchange="() => AlternarConclusao(item.Id)"/></td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+@code {
+	private List<Tarefa>? tarefas;
+
+	[Parameter]
+	public string? Status { get; set; }
+
+	[Inject]
+	private NavigationManager Nav { get; set; } = default!;
+
+	private void IrParaResumo()
+	{
+		Nav.NavigateTo("/resumo-tarefas");
+	}
+
+	protected override async Task OnInitializedAsync()
+	{		
+		await Task.Delay(2000);
+		tarefas = TarefaDados.ObterTarefas();
+
+		tarefas = Status?.ToLower() switch
+		{
+			"concluidas" => tarefas.Where(t => t.Concluida).ToList(),
+			"pendentes" => tarefas.Where(t => !t.Concluida).ToList(),
+			_ => tarefas
+		};
+	}
+	private void RemoverTarefa(Guid id)
+	{
+		tarefas?.RemoveAll(t => t.Id == id);		
+	}
+	private void AlternarConclusao(Guid id)
+	{
+		var tarefa = tarefas?.FirstOrDefault(t => t.Id == id);
+		if (tarefa != null)
+		{
+			tarefa.Concluida = !tarefa.Concluida;
+		}
+	}
+}

@@ -1,0 +1,42 @@
+﻿@page "/counter"
+@rendermode InteractiveAuto
+
+<PageTitle>Counter</PageTitle>
+
+<div class="alert alert-primary mt-4 p-3" style="border-left: 5px solid #ffab;">
+	<h5 class="alert-heading fw-bold"> Informações de Renderização </h5>
+	<hr>
+	<dl>
+		<dt class="col-sm-4"><strong>Onde estou executando agora?</strong></dt>
+		<dd class="col-sm-8"><span>Estou rodando no <strong>@RendererInfo.Name</strong>.</span></dd>
+
+		<dt class="col-sm-4"><strong>Estou interativo neste momento?</strong></dt>
+		<dd class="col-sm-8"><span>@(RendererInfo.IsInteractive ? "Sim" : "Não, estou em pré-renderização ou sou estático")</span></dd>
+
+		<dt class="col-sm-4"><strong>Modo de renderização atribuído:</strong></dt>
+		<dd class="col-sm-8">
+			<code>@(AssignedRenderMode?.ToString() ?? "Nenhum modo interativo foi atribuído (Estático)") </code>
+		</dd>
+		<dd>O modo <strong>@AssignedRenderMode?.GetType().Name</strong> foi atribuido.</dd>
+	</dl>
+</div>
+
+<h5>
+    This component demonstrates <b>InteractiveAuto</b> rendering mode.
+</h5>
+<br/>
+<h1>Counter</h1>
+<br />
+
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount" disabled="@(!RendererInfo.IsInteractive)">Click me</button>
+
+@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}
